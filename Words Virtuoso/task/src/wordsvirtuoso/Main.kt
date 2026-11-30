@@ -1,31 +1,50 @@
 package wordsvirtuoso
 
+import java.io.File
+import java.io.FileNotFoundException
+import kotlin.system.exitProcess
+
 
 fun main() {
-    println("Input a 5-letter string:")
-    val guess = readln().uppercase()
-    if (!validateInput(guess)) return
+    val wordsFiles = readln().split(" ")
+    if (wordsFiles.count() != 2) {
+        println("Error: Wrong number of arguments.")
+        exitProcess(1)
+    }
+    var errorCount = 0
+    try {
+        val wordsFile = File(wordsFiles[0]).readText()
+        val words = wordsFile.lines()
+        for (word in words) {
+            try {
+                validateInput(word)
+            } catch (_: IllegalArgumentException) {
+                errorCount++
+            }
+        }
+        if (errorCount > 0) {
+            println("Warning: $errorCount invalid words were found in the ${wordsFiles[0]} file.")
+        }
+    } catch (error: FileNotFoundException) {
+        println("Error: The words file ${error.message} doesn't exist.")
+    }
+    println("Words Virtuoso")
+
+//    println("Input a 5-letter string:")
+//    val guess = readln().uppercase()
+//    if (!validateInput(guess)) return
 }
 
-fun validateInput(input: String) : Boolean {
-    // check that the input is exactly 5 characters long
-    if (input.length != 5) {
-        println("The input isn't a 5-letter string.")
-        return false
+fun validateInput(string: String) {
+    require(string.length == 5) {
+        "The input isn't a 5-letter string."
     }
-    // check that the input is only A-Z
-    if (!input.matches(Regex("^[A-Z]{5}$"))) {
-        println("The input has invalid characters.")
-        return false
+    require(string.matches(Regex("[a-zA-Z]+"))) {
+        "The input has invalid characters."
     }
-    // check that the input has no repeated characters
-    if (!hasUniqueCharacters(input)) {
-        println("The input has duplicate letters.")
-        return false
+    require(hasUniqueCharacters(string.uppercase())) {
+        "The input has duplicate letters."
     }
-    // all good, return true
-    println("The input is a valid string.")
-    return true
 }
 
-fun hasUniqueCharacters(text: String) : Boolean = text.toSet().size == text.length
+fun hasUniqueCharacters(text: String): Boolean = text.toSet().size == text.length
