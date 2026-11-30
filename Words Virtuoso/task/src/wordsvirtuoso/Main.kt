@@ -3,6 +3,7 @@ package wordsvirtuoso
 import java.io.File
 import java.io.FileNotFoundException
 
+data class GuessResult(val hint: String, val notUsed: MutableSet<Char> = mutableSetOf())
 
 fun main(args: Array<String>) {
     // load and verify the files
@@ -18,6 +19,9 @@ fun main(args: Array<String>) {
     println("Words Virtuoso")
     val secretWord = candidates.random()
     var gameOver = false
+    val guesses = mutableListOf<String>()
+    val usedLetters = mutableSetOf<Char>()
+    val startTime = System.currentTimeMillis()
     do {
         println("Input a 5-letter word:")
         val input = readln().lowercase()
@@ -31,11 +35,20 @@ fun main(args: Array<String>) {
                     validateInput(input)
                     validateWordExists(input, words)
                     val checkedWord = checkWord(input, secretWord)
-                    if (checkedWord == secretWord.uppercase()) {
+                    guesses.add(checkedWord.hint)
+                    println(guesses.joinToString("\n"))
+                    if (checkedWord.hint == secretWord.uppercase()) {
                         println("Correct!")
+                        if (guesses.size == 1) {
+                            println("Amazing luck! The solution was found at once.")
+                        } else {
+                            val endTime = System.currentTimeMillis()
+                            println("The solution was found after ${guesses.size} tries in ${(endTime - startTime) / 1000} seconds.")
+                        }
                         gameOver = true
                     } else {
-                        println(checkedWord)
+                        usedLetters.addAll(checkedWord.notUsed)
+                        println(usedLetters.sorted().joinToString("").uppercase())
                     }
                 } catch (error: IllegalArgumentException) {
                     println(error.message)
@@ -45,22 +58,24 @@ fun main(args: Array<String>) {
     } while (!gameOver)
 }
 
-fun checkWord(word: String, haystack: String): String {
+fun checkWord(word: String, haystack: String): GuessResult {
     val letters = word.toCharArray()
-    var response = ""
+    var hint = ""
+    val notUsed = mutableSetOf<Char>()
     val haystackAsArray = haystack.toCharArray()
     for ((index, letter) in letters.withIndex()) {
         if (haystackAsArray.contains(letter)) {
-            response += if (haystackAsArray[index] == letter) {
+            hint += if (haystackAsArray[index] == letter) {
                 letter.uppercaseChar()
             } else {
                 letter.lowercaseChar()
             }
         } else {
-            response += "_"
+            hint += "_"
+            notUsed.add(letter)
         }
     }
-    return response
+    return GuessResult(hint, notUsed)
 }
 
 fun readValidatedWordSets(wordsFilename: String, candidatesFilename: String): Pair<Set<String>, Set<String>>? {
