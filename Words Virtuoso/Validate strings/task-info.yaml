@@ -1,0 +1,13 @@
+type: edu
+files:
+  - name: src/wordsvirtuoso/Main.kt
+    visible: true
+    learner_created: false
+  - name: test/WordsVirtuosoTest.kt
+    learner_created: false
+feedback_link: https://hyperskill.org/projects/290/stages/1511/implement#comment
+status: Solved
+feedback:
+  message: Congratulations!
+  time: "Mon, 30 Nov 2026 08:29:04 UTC"
+record: -1
