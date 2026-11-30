@@ -5,23 +5,73 @@ import java.io.FileNotFoundException
 
 
 fun main(args: Array<String>) {
+    // load and verify the files
     if (args.size != 2) {
         println("Error: Wrong number of arguments.")
         return
     }
     val (wordsFilename, candidatesFilename) = args
-    val wordLines = readWordsFile(wordsFilename)?.lines() ?: return
-    val candidateLines = readWordsFile(candidatesFilename, "candidate words")?.lines() ?: return
-
-    if (!validateWordList(wordLines, wordsFilename)) return
-    if (!validateWordList(candidateLines, candidatesFilename)) return
-
-    val words = wordLines.map { it.lowercase() }.toSet()
-    val candidates = candidateLines.map { it.lowercase() }.toSet()
-
+    val (words, candidates) = readValidatedWordSets(wordsFilename, candidatesFilename) ?: return
     if (!allWordsExist(candidates, words, wordsFilename)) return
 
+    // start the game
     println("Words Virtuoso")
+    val secretWord = candidates.random()
+    var gameOver = false
+    do {
+        println("Input a 5-letter word:")
+        val input = readln().lowercase()
+        when (input) {
+            "exit" -> {
+                println("The game is over.")
+                gameOver = true
+            }
+            else -> {
+                try {
+                    validateInput(input)
+                    validateWordExists(input, words)
+                    val checkedWord = checkWord(input, secretWord)
+                    if (checkedWord == secretWord.uppercase()) {
+                        println("Correct!")
+                        gameOver = true
+                    } else {
+                        println(checkedWord)
+                    }
+                } catch (error: IllegalArgumentException) {
+                    println(error.message)
+                }
+            }
+        }
+    } while (!gameOver)
+}
+
+fun checkWord(word: String, haystack: String): String {
+    val letters = word.toCharArray()
+    var response = ""
+    val haystackAsArray = haystack.toCharArray()
+    for ((index, letter) in letters.withIndex()) {
+        if (haystackAsArray.contains(letter)) {
+            response += if (haystackAsArray[index] == letter) {
+                letter.uppercaseChar()
+            } else {
+                letter.lowercaseChar()
+            }
+        } else {
+            response += "_"
+        }
+    }
+    return response
+}
+
+fun readValidatedWordSets(wordsFilename: String, candidatesFilename: String): Pair<Set<String>, Set<String>>? {
+    val wordLines = readWordsFile(wordsFilename)?.lines() ?: return null
+    val candidateLines = readWordsFile(candidatesFilename, "candidate words")?.lines() ?: return null
+
+    if (!validateWordList(wordLines, wordsFilename)) return null
+    if (!validateWordList(candidateLines, candidatesFilename)) return null
+
+    return wordLines.map { it.lowercase() }.toSet() to
+            candidateLines.map { it.lowercase() }.toSet()
 }
 
 fun readWordsFile(filename: String, description: String = "words"): String? {
@@ -65,14 +115,19 @@ fun allWordsExist(needles: Set<String>, haystack: Set<String>, hayStackFilename:
 
 fun validateInput(string: String) {
     require(string.length == 5) {
-        "The input isn't a 5-letter string."
+        "The input isn't a 5-letter word."
     }
     require(string.matches(Regex("[a-zA-Z]+"))) {
-        "The input has invalid characters."
+        "One or more letters of the input aren't valid."
     }
     require(hasUniqueCharacters(string.uppercase())) {
         "The input has duplicate letters."
     }
 }
 
+fun validateWordExists(word: String, haystack: Set<String>) {
+    require(haystack.contains(word)) {
+        "The input word isn't included in my words list."
+    }
+}
 fun hasUniqueCharacters(text: String): Boolean = text.toSet().size == text.length

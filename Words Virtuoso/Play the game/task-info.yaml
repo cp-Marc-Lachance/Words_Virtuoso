@@ -6,5 +6,8 @@ files:
   - name: test/WordsVirtuosoTest.kt
     learner_created: false
 feedback_link: https://hyperskill.org/projects/290/stages/1514/implement#comment
-status: Unchecked
+status: Solved
+feedback:
+  message: Congratulations!
+  time: "Mon, 30 Nov 2026 12:53:49 UTC"
 record: -1
