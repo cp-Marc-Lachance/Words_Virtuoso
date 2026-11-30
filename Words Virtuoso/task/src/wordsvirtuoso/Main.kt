@@ -3,7 +3,7 @@ package wordsvirtuoso
 import java.io.File
 import java.io.FileNotFoundException
 
-data class GuessResult(val hint: String, val notUsed: MutableSet<Char> = mutableSetOf())
+data class GuessResult(val word: String, val hint: String, val notUsed: MutableSet<Char> = mutableSetOf())
 
 fun main(args: Array<String>) {
     // load and verify the files
@@ -37,7 +37,7 @@ fun main(args: Array<String>) {
                     val checkedWord = checkWord(input, secretWord)
                     guesses.add(checkedWord.hint)
                     println(guesses.joinToString("\n"))
-                    if (checkedWord.hint == secretWord.uppercase()) {
+                    if (checkedWord.word == secretWord.uppercase()) {
                         println("Correct!")
                         if (guesses.size == 1) {
                             println("Amazing luck! The solution was found at once.")
@@ -48,7 +48,7 @@ fun main(args: Array<String>) {
                         gameOver = true
                     } else {
                         usedLetters.addAll(checkedWord.notUsed)
-                        println(usedLetters.sorted().joinToString("").uppercase())
+                        println(setColor(usedLetters.sorted().joinToString("").uppercase(), "azure"))
                     }
                 } catch (error: IllegalArgumentException) {
                     println(error.message)
@@ -64,18 +64,17 @@ fun checkWord(word: String, haystack: String): GuessResult {
     val notUsed = mutableSetOf<Char>()
     val haystackAsArray = haystack.toCharArray()
     for ((index, letter) in letters.withIndex()) {
-        if (haystackAsArray.contains(letter)) {
-            hint += if (haystackAsArray[index] == letter) {
-                letter.uppercaseChar()
+        hint += setColor(
+            letter.uppercaseChar().toString(),
+            if (haystackAsArray.contains(letter)) {
+                if (haystackAsArray[index] == letter) "green" else "yellow"
             } else {
-                letter.lowercaseChar()
+                notUsed.add(letter)
+                "grey"
             }
-        } else {
-            hint += "_"
-            notUsed.add(letter)
-        }
+        )
     }
-    return GuessResult(hint, notUsed)
+    return GuessResult(word.uppercase(), hint, notUsed)
 }
 
 fun readValidatedWordSets(wordsFilename: String, candidatesFilename: String): Pair<Set<String>, Set<String>>? {
@@ -146,3 +145,10 @@ fun validateWordExists(word: String, haystack: Set<String>) {
     }
 }
 fun hasUniqueCharacters(text: String): Boolean = text.toSet().size == text.length
+
+fun setColor(text: String, color: String = "grey") = when(color) {
+    "azure" -> "\u001b[48:5:14m$text\u001b[0m"
+    "green" -> "\u001b[48:5:10m$text\u001b[0m"
+    "yellow" -> "\u001b[48:5:11m$text\u001b[0m"
+    else -> "\u001b[48:5:7m$text\u001b[0m"
+}
